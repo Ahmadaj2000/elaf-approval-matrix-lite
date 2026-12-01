@@ -1,0 +1,19 @@
+id,name,model_id,group_id/id,operation,domain
+access_rule_internal,elaf.approval.rule internal,elaf.approval.rule,base.group_user,r,
+access_rule_manager,elaf.approval.rule manager,elaf.approval.rule,group_approval_manager,crud,
+rule_approval_rule_company,Approval rule: multi-company,elaf.approval.rule,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_rule_level_internal,elaf.approval.rule.level internal,elaf.approval.rule.level,base.group_user,r,
+access_rule_level_manager,elaf.approval.rule.level manager,elaf.approval.rule.level,group_approval_manager,crud,
+rule_approval_rule_level_company,Approval rule level: multi-company,elaf.approval.rule.level,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+rule_approval_request_user,Approval request: requester or approver,elaf.approval.request,base.group_user,r,"['|', ('requester_id', '=', user.id), ('all_approver_ids', 'in', [user.id])]"
+rule_approval_request_manager,Approval request: manager,elaf.approval.request,group_approval_manager,r,
+rule_approval_request_company,Approval request: multi-company,elaf.approval.request,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+rule_approval_request_level_user,Approval request level: requester or approver,elaf.approval.request.level,base.group_user,r,"['|', ('request_id.requester_id', '=', user.id), ('request_id.all_approver_ids', 'in', [user.id])]"
+rule_approval_request_level_manager,Approval request level: manager,elaf.approval.request.level,group_approval_manager,r,
+rule_approval_request_level_company,Approval request level: multi-company,elaf.approval.request.level,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+rule_approval_log_user,Approval log: requester or approver,elaf.approval.log,base.group_user,r,"['|', ('request_id.requester_id', '=', user.id), ('request_id.all_approver_ids', 'in', [user.id])]"
+rule_approval_log_manager,Approval log: manager,elaf.approval.log,group_approval_manager,r,
+rule_approval_log_company,Approval log: multi-company,elaf.approval.log,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_usage_user,elaf.approval.usage user,elaf.approval.usage,group_approval_user,r,
+access_usage_log_manager,elaf.approval.usage.log manager,elaf.approval.usage.log,group_approval_manager,r,
+access_decision_wizard_internal,elaf.approval.decision.wizard internal,elaf.approval.decision.wizard,base.group_user,cru,

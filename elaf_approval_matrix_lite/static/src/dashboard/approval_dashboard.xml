@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="elaf_approval_matrix_lite.Dashboard">
+        <div class="o_elaf_appr_dashboard o_action">
+            <div class="o_elaf_appr_header">
+                <div>
+                    <h1>
+                        Approvals Overview
+                        <t t-if="this.state.data">
+                            <span t-if="this.usage.is_pro" class="o_elaf_appr_badge">Pro Edition</span>
+                            <span t-else="" class="o_elaf_appr_badge lite">Lite Edition</span>
+                        </t>
+                    </h1>
+                    <p class="o_elaf_appr_subtitle">Control every critical business decision.</p>
+                </div>
+                <div class="o_elaf_appr_filters">
+                    <label class="visually-hidden" for="o_elaf_appr_period">Period</label>
+                    <select id="o_elaf_appr_period" class="form-select form-select-sm w-auto" t-on-change="this.onPeriodChange">
+                        <option value="7" t-att-selected="this.state.period === 7">Last 7 days</option>
+                        <option value="30" t-att-selected="this.state.period === 30">Last 30 days</option>
+                        <option value="90" t-att-selected="this.state.period === 90">Last 90 days</option>
+                        <option value="365" t-att-selected="this.state.period === 365">Last 12 months</option>
+                    </select>
+                    <button class="btn btn-sm btn-secondary" t-on-click="() => this.load()" title="Refresh">
+                        <i class="oi" data-icon="refresh"/> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div t-if="this.state.loading and !this.state.data" class="o_elaf_appr_state">
+                <i class="oi oi-spin oi-2x mb-2" data-icon="autorenew"/>
+                <div class="o_elaf_appr_state_title">Loading approvals…</div>
+            </div>
+
+            <div t-elif="this.state.error" class="o_elaf_appr_state error">
+                <div class="o_elaf_appr_state_title">The dashboard could not be loaded</div>
+                <p t-out="this.state.error"/>
+                <button class="btn btn-secondary btn-sm" t-on-click="() => this.load()">Try again</button>
+            </div>
+
+            <t t-elif="this.state.data">
+                <t t-set="d" t-value="this.state.data"/>
+
+                <div t-if="this.usage.exhausted" class="o_elaf_appr_banner bad" role="alert">
+                    <span>
+                        Lite approval allowance used (<t t-out="this.usage.used"/>/<t t-out="this.usage.limit"/>).
+                        Existing approvals continue to work and enforcement stays on; new approval requests cannot be submitted.
+                    </span>
+                    <button class="btn btn-sm btn-primary" t-on-click="this.openComparison">See options</button>
+                </div>
+                <div t-elif="this.usage.caps_enabled and this.usage.pct >= 80" class="o_elaf_appr_banner warn" role="status">
+                    <span><t t-out="this.usage.used"/> of <t t-out="this.usage.limit"/> Lite approval requests used.</span>
+                    <button class="btn btn-sm btn-secondary" t-on-click="this.openComparison">Compare editions</button>
+                </div>
+
+                <div t-if="!d.rule_count" class="o_elaf_appr_banner" role="status">
+                    <span>No approval rules yet. Create a rule to start controlling Purchase Orders.</span>
+                    <button t-if="d.is_manager" class="btn btn-sm btn-primary" t-on-click="this.openRules">Create a rule</button>
+                    <span t-else="" class="text-muted">Ask an approval manager to create one.</span>
+                </div>
+
+                <div class="o_elaf_appr_kpis">
+                    <t t-foreach="d.kpis" t-as="kpi" t-key="kpi.key">
+                        <div t-attf-class="o_elaf_appr_kpi {{ kpi.tone ? 'is-' + kpi.tone : '' }}" role="button" tabindex="0"
+                             t-att-title="kpi.hint" t-on-click="() => this.openKpi(kpi)" t-on-keydown="(ev) => this.onKpiKey(ev, kpi)">
+                            <div class="o_elaf_appr_kpi_label" t-out="kpi.label"/>
+                            <div class="o_elaf_appr_kpi_value" t-out="kpi.display"/>
+                            <div class="o_elaf_appr_kpi_hint" t-out="kpi.hint"/>
+                        </div>
+                    </t>
+                </div>
+
+                <div class="o_elaf_appr_grid">
+                    <div class="o_elaf_appr_card">
+                        <h2>Waiting for my approval</h2>
+                        <div t-if="!d.my_queue.length" class="o_elaf_appr_state py-4">
+                            <div class="o_elaf_appr_state_title">Nothing to approve</div>
+                            <div>Requests appear here when you are an approver of their current level.</div>
+                        </div>
+                        <div t-else="" class="o_elaf_appr_table_wrap">
+                            <table class="o_elaf_appr_table">
+                                <thead><tr><th>Request</th><th>Document</th><th>Requester</th><th>Level</th><th class="num">Amount</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="d.my_queue" t-as="row" t-key="row.id" class="o_elaf_appr_clickable"
+                                        t-on-click="() => this.openRequest(row.id)">
+                                        <td t-out="row.name"/>
+                                        <td t-out="row.document"/>
+                                        <td t-out="row.requester"/>
+                                        <td t-out="row.level"/>
+                                        <td class="num" t-out="row.amount"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-2" t-if="d.my_pending_count">
+                            <a href="#" t-on-click.prevent="this.openMyPending">
+                                My own requests still pending: <t t-out="d.my_pending_count"/>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="o_elaf_appr_card">
+                        <h2>Recent activity</h2>
+                        <div t-if="!d.recent.length" class="o_elaf_appr_state py-4">
+                            <div class="o_elaf_appr_state_title">No activity yet</div>
+                            <div>Submit an approval request from a Purchase Order to get started.</div>
+                            <button class="btn btn-sm btn-secondary mt-2" t-on-click="this.openPurchase">Open Purchase Orders</button>
+                        </div>
+                        <div t-else="" class="o_elaf_appr_table_wrap">
+                            <table class="o_elaf_appr_table">
+                                <thead><tr><th>When</th><th>Request</th><th>Action</th><th>By</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="d.recent" t-as="log" t-key="log.id" class="o_elaf_appr_clickable"
+                                        t-on-click="() => this.openRequest(log.request_id)" t-att-title="log.comment">
+                                        <td t-out="log.date"/>
+                                        <td><t t-out="log.request"/><div class="text-muted small" t-out="log.document"/></td>
+                                        <td>
+                                            <span t-attf-class="o_elaf_appr_pill {{ ['approve','approved'].includes(log.action) ? 'ok' : (['reject'].includes(log.action) ? 'bad' : (log.action === 'invalidated' ? 'warn' : '')) }}"
+                                                  t-out="log.action_label"/>
+                                        </td>
+                                        <td t-out="log.actor"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="o_elaf_appr_card" t-if="this.usage.caps_enabled">
+                        <h2>Lite usage</h2>
+                        <div><strong t-out="this.usage.used"/> of <t t-out="this.usage.limit"/> approval requests used</div>
+                        <div t-attf-class="o_elaf_appr_progress {{ this.usage.tone }}" role="progressbar"
+                             t-att-aria-valuenow="this.usage.pct" aria-valuemin="0" aria-valuemax="100">
+                            <div t-att-style="this.usageBarStyle"/>
+                        </div>
+                        <div class="text-muted small"><t t-out="this.usage.remaining"/> remaining<t t-if="this.usage.bound_company"> · company: <t t-out="this.usage.bound_company"/></t></div>
+                        <div class="mt-3">
+                            <button class="btn btn-sm btn-secondary" t-on-click="this.openComparison">Lite vs Pro</button>
+                        </div>
+                    </div>
+
+                    <div class="o_elaf_appr_card" t-if="d.locked_features.length">
+                        <h2>Pro capabilities</h2>
+                        <ul class="o_elaf_appr_locked_list">
+                            <li t-foreach="d.locked_features" t-as="feat" t-key="feat_index">
+                                <i class="oi me-1" data-icon="lock" aria-hidden="true"/><t t-out="feat"/><span class="o_elaf_appr_lock">Pro</span>
+                            </li>
+                        </ul>
+                        <button class="btn btn-sm btn-link px-0 mt-2" t-on-click="this.openComparison">Compare editions</button>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>
