@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="elaf_approval_decision_wizard_form" model="ir.ui.view">
+        <field name="name">elaf.approval.decision.wizard.form</field>
+        <field name="model">elaf.approval.decision.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Approval Decision">
+                <group>
+                    <field name="request_id"/>
+                    <field name="decision" invisible="1"/>
+                    <field name="document_name"/>
+                    <field name="amount"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="level_name"/>
+                    <field name="comment" string="Comment" placeholder="Optional comment for the audit log" attrs="{'invisible': [('decision', '!=', 'approve')]}"/>
+                    <field name="comment" string="Reason"
+                           placeholder="Why is this request rejected? (required)" attrs="{'required': [('decision', '=', 'reject')], 'invisible': [('decision', '!=', 'reject')]}"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Approve" class="btn-primary" data-hotkey="q" attrs="{'invisible': [('decision', '!=', 'approve')]}"/>
+                    <button name="action_confirm" type="object" string="Reject" class="btn-danger" data-hotkey="q" attrs="{'invisible': [('decision', '!=', 'reject')]}"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
