@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Odoo 14: no manifest 'assets' key; backend assets are added to web.assets_backend here. -->
+    <template id="assets_backend" name="elaf_approval_matrix_lite assets" inherit_id="web.assets_backend">
+        <xpath expr="." position="inside">
+            <link rel="stylesheet" type="text/scss" href="/elaf_approval_matrix_lite/static/src/scss/elaf_tokens.scss"/>
+            <script type="text/javascript" src="/elaf_approval_matrix_lite/static/src/js/owl_client_action.js"/>
+            <script type="text/javascript" src="/elaf_approval_matrix_lite/static/src/dashboard/approval_dashboard.js"/>
+            <script type="text/javascript" src="/elaf_approval_matrix_lite/static/src/comparison/approval_comparison.js"/>
+        </xpath>
+    </template>
+</odoo>
